@@ -1,17 +1,20 @@
 import 'package:flutter/material.dart';
 
 class ExpenseCard extends StatelessWidget {
-  const ExpenseCard(
-      {super.key,
-      required this.icon,
-      required this.amount,
-      required this.title,
-      required this.iconColor});
+  const ExpenseCard({
+    super.key,
+    required this.icon,
+    required this.amount,
+    required this.title,
+    required this.iconColor,
+    this.formattedAmount,
+  });
 
   final String title;
   final double amount;
   final IconData icon;
   final Color iconColor;
+  final String? formattedAmount;
 
   @override
   Widget build(BuildContext context) {
@@ -31,8 +34,12 @@ class ExpenseCard extends StatelessWidget {
               height: 10,
             ),
             Text(
-              amount.toString(),
-              style: const TextStyle(color: Colors.white, fontSize: 18),
+              formattedAmount ?? '₦${amount.toStringAsFixed(2)}',
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+              ),
             ),
             const SizedBox(
               height: 10,

@@ -40,6 +40,16 @@ class ExpensesProvider extends ChangeNotifier {
     return total / byDay.length;
   }
 
+  // Helper method to format currency with Naira symbol
+  String formatCurrency(double amount) {
+    return '₦${amount.toStringAsFixed(2)}';
+  }
+
+  // Formatted getters for display
+  String get totalExpenseFormatted => formatCurrency(totalExpense);
+  String get thisMonthExpenseFormatted => formatCurrency(thisMonthExpense);
+  String get dailyAverageFormatted => formatCurrency(dailyAverage);
+
   void addExpense(Expense expense) {
     _expenses.add(expense);
     notifyListeners();
@@ -50,11 +60,15 @@ class ExpensesProvider extends ChangeNotifier {
   }
 
   Future<void> fetchExpenses() async {
-    print('🔍 Starting fetchExpenses...');
+    if (kDebugMode) {
+      print('🔍 Starting fetchExpenses...');
+    }
 
     final String? token = _authProvider?.token;
     if (token == null) {
-      print('❌ No token available');
+      if (kDebugMode) {
+        print('❌ No token available');
+      }
       _error = 'Not authenticated';
       notifyListeners();
       return;
@@ -66,29 +80,45 @@ class ExpensesProvider extends ChangeNotifier {
 
     try {
       final Uri url = Uri.parse('$kBaseUrl/expenses');
-      print('🌐 Making request to: $url');
+      if (kDebugMode) {
+        print('🌐 Making request to: $url');
+      }
 
       final http.Response res = await http.get(url,
           headers: <String, String>{'Authorization': 'Bearer $token'});
 
-      print('📡 Response status: ${res.statusCode}');
-      print('📄 Response body length: ${res.body.length}');
+      if (kDebugMode) {
+        print('📡 Response status: ${res.statusCode}');
+      }
+      if (kDebugMode) {
+        print('📄 Response body length: ${res.body.length}');
+      }
 
       if (res.statusCode >= 200 && res.statusCode < 300) {
-        print('✅ Success response received');
+        if (kDebugMode) {
+          print('✅ Success response received');
+        }
 
         final Map<String, dynamic> jsonBody =
             jsonDecode(res.body) as Map<String, dynamic>;
 
-        print('🗂️  JSON keys: ${jsonBody.keys.toList()}');
+        if (kDebugMode) {
+          print('🗂️  JSON keys: ${jsonBody.keys.toList()}');
+        }
 
         final List<dynamic> list =
             (jsonBody['expenses'] as List<dynamic>? ?? <dynamic>[]);
 
-        print('📋 Raw list length: ${list.length}');
+        if (kDebugMode) {
+          print('📋 Raw list length: ${list.length}');
+        }
         if (list.isNotEmpty) {
-          print('📋 First item structure: ${list.first}');
-          print('📋 First item type: ${list.first.runtimeType}');
+          if (kDebugMode) {
+            print('📋 First item structure: ${list.first}');
+          }
+          if (kDebugMode) {
+            print('📋 First item type: ${list.first.runtimeType}');
+          }
         }
 
         _expenses.clear();
@@ -97,7 +127,9 @@ class ExpensesProvider extends ChangeNotifier {
         for (int i = 0; i < list.length; i++) {
           try {
             final dynamic item = list[i];
-            print('🔄 Processing item $i: $item');
+            if (kDebugMode) {
+              print('🔄 Processing item $i: $item');
+            }
 
             final Map<String, dynamic> m = item as Map<String, dynamic>;
 
@@ -131,8 +163,10 @@ class ExpensesProvider extends ChangeNotifier {
             try {
               date = DateTime.parse(dateString);
             } catch (e) {
-              print(
-                  '⚠️  Date parsing failed for "$dateString", using current date');
+              if (kDebugMode) {
+                print(
+                    '⚠️  Date parsing failed for "$dateString", using current date');
+              }
               date = DateTime.now();
             }
 
@@ -156,37 +190,61 @@ class ExpensesProvider extends ChangeNotifier {
             _expenses.add(expense);
             successCount++;
 
-            print(
-                '✅ Successfully added expense: ${expense.description} - \$${expense.amount}');
+            if (kDebugMode) {
+              print(
+                  '✅ Successfully added expense: ${expense.description} - ${formatCurrency(expense.amount)}');
+            }
           } catch (e, stackTrace) {
-            print('❌ Error parsing expense at index $i: $e');
-            print('📄 Item data: ${list[i]}');
-            print('📍 Stack trace: $stackTrace');
+            if (kDebugMode) {
+              print('❌ Error parsing expense at index $i: $e');
+            }
+            if (kDebugMode) {
+              print('📄 Item data: ${list[i]}');
+            }
+            if (kDebugMode) {
+              print('📍 Stack trace: $stackTrace');
+            }
             // Continue processing other items
           }
         }
 
-        print(
-            '🎯 Successfully loaded $successCount out of ${list.length} expenses');
-        print('💾 Total expenses in memory: ${_expenses.length}');
+        if (kDebugMode) {
+          print(
+              '🎯 Successfully loaded $successCount out of ${list.length} expenses');
+        }
+        if (kDebugMode) {
+          print('💾 Total expenses in memory: ${_expenses.length}');
+        }
 
         _error = null;
       } else {
-        print('❌ HTTP Error: ${res.statusCode}');
-        print('📄 Error response body: ${res.body}');
+        if (kDebugMode) {
+          print('❌ HTTP Error: ${res.statusCode}');
+        }
+        if (kDebugMode) {
+          print('📄 Error response body: ${res.body}');
+        }
         _error = 'Failed to fetch expenses: ${res.statusCode}';
         throw Exception('Failed to fetch expenses');
       }
     } catch (e, stackTrace) {
-      print('💥 Exception in fetchExpenses: $e');
-      print('📍 Stack trace: $stackTrace');
+      if (kDebugMode) {
+        print('💥 Exception in fetchExpenses: $e');
+      }
+      if (kDebugMode) {
+        print('📍 Stack trace: $stackTrace');
+      }
       _error = e.toString();
     } finally {
       _isLoading = false;
-      print('🔔 Notifying listeners...');
+      if (kDebugMode) {
+        print('🔔 Notifying listeners...');
+      }
       notifyListeners();
-      print(
-          '✅ fetchExpenses completed. Final expense count: ${_expenses.length}');
+      if (kDebugMode) {
+        print(
+            '✅ fetchExpenses completed. Final expense count: ${_expenses.length}');
+      }
     }
   }
 
@@ -197,7 +255,9 @@ class ExpensesProvider extends ChangeNotifier {
     required String paymentMethod,
     required DateTime date,
   }) async {
-    print('🆕 Creating expense: $description - \$${amount}');
+    if (kDebugMode) {
+      print('🆕 Creating expense: $description - ${formatCurrency(amount)}');
+    }
 
     final String? token = _authProvider?.token;
     if (token == null) throw Exception('Not authenticated');
@@ -211,7 +271,9 @@ class ExpensesProvider extends ChangeNotifier {
       'date': date.toIso8601String().substring(0, 10),
     };
 
-    print('📤 Sending payload: $payload');
+    if (kDebugMode) {
+      print('📤 Sending payload: $payload');
+    }
 
     final http.Response res = await http.post(
       url,
@@ -222,13 +284,19 @@ class ExpensesProvider extends ChangeNotifier {
       body: jsonEncode(payload),
     );
 
-    print('📡 Create expense response: ${res.statusCode}');
+    if (kDebugMode) {
+      print('📡 Create expense response: ${res.statusCode}');
+    }
 
     if (res.statusCode >= 200 && res.statusCode < 300) {
-      print('✅ Expense created successfully, refreshing list...');
+      if (kDebugMode) {
+        print('✅ Expense created successfully, refreshing list...');
+      }
       await fetchExpenses();
     } else {
-      print('❌ Failed to create expense: ${res.body}');
+      if (kDebugMode) {
+        print('❌ Failed to create expense: ${res.body}');
+      }
       final Map<String, dynamic> body =
           jsonDecode(res.body) as Map<String, dynamic>;
       throw Exception(body['message'] ?? 'Failed to create expense');

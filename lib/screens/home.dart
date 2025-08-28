@@ -117,6 +117,9 @@ class _HomePageState extends State<HomePage> {
                         amount: context.watch<ExpensesProvider>().totalExpense,
                         title: 'Total Expense',
                         iconColor: const Color.fromRGBO(102, 116, 234, 1),
+                        formattedAmount: context
+                            .watch<ExpensesProvider>()
+                            .totalExpenseFormatted,
                       ),
                       ExpenseCard(
                         icon: Icons.calendar_month,
@@ -124,12 +127,18 @@ class _HomePageState extends State<HomePage> {
                             context.watch<ExpensesProvider>().thisMonthExpense,
                         title: 'This Month',
                         iconColor: const Color.fromRGBO(245, 87, 108, 1),
+                        formattedAmount: context
+                            .watch<ExpensesProvider>()
+                            .thisMonthExpenseFormatted,
                       ),
                       ExpenseCard(
                         icon: Icons.trending_up,
                         amount: context.watch<ExpensesProvider>().dailyAverage,
                         title: 'Daily Average',
                         iconColor: const Color.fromRGBO(67, 233, 123, 1),
+                        formattedAmount: context
+                            .watch<ExpensesProvider>()
+                            .dailyAverageFormatted,
                       ),
                     ],
                   ),
@@ -154,6 +163,7 @@ class _HomePageState extends State<HomePage> {
                 Builder(
                   builder: (BuildContext context) {
                     final expenses = context.watch<ExpensesProvider>().expenses;
+                    final provider = context.watch<ExpensesProvider>();
                     if (expenses.isEmpty) {
                       return const Padding(
                         padding: EdgeInsets.symmetric(vertical: 24.0),
@@ -174,7 +184,7 @@ class _HomePageState extends State<HomePage> {
                         final date =
                             '${e.date.year}-${e.date.month.toString().padLeft(2, '0')}-${e.date.day.toString().padLeft(2, '0')}';
                         return Slidable(
-                          key: ValueKey('expense_${e.hashCode}_${index}'),
+                          key: ValueKey('expense_${e.hashCode}_$index'),
                           endActionPane: ActionPane(
                             motion: const DrawerMotion(),
                             children: [
@@ -214,7 +224,7 @@ class _HomePageState extends State<HomePage> {
                               style: const TextStyle(color: Colors.white60),
                             ),
                             trailing: Text(
-                              e.amount.toStringAsFixed(2),
+                              provider.formatCurrency(e.amount),
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w600,
@@ -275,8 +285,8 @@ class _AddExpenseFormState extends State<_AddExpenseForm> {
           keyboardType: TextInputType.number,
           style: const TextStyle(color: Colors.white),
           decoration: const InputDecoration(
-            hintText: 'Enter expense amount',
-            label: Text('Amount'),
+            hintText: 'Enter expense amount (₦)',
+            label: Text('Amount (₦)'),
             hintStyle: TextStyle(color: Colors.white54),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.all(Radius.circular(8.0)),
@@ -450,7 +460,7 @@ class _EditExpenseFormState extends State<_EditExpenseForm> {
             keyboardType: TextInputType.number,
             style: const TextStyle(color: Colors.white),
             decoration: const InputDecoration(
-              label: Text('Amount'),
+              label: Text('Amount (₦)'),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.all(Radius.circular(8.0)),
                 borderSide: BorderSide(color: Colors.white54),
@@ -568,6 +578,7 @@ class _EditExpenseFormState extends State<_EditExpenseForm> {
                         date: _date!,
                       );
                   if (!mounted) return;
+                  // ignore: use_build_context_synchronously
                   Navigator.of(context).pop();
                 },
                 child: const Text('Save'),
